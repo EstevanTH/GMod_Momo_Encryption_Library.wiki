@@ -48,7 +48,7 @@ lua_run print( momo_encryption.EncryptLuaFile( key, fileName, path, destination,
 where
 - `key` is the key
 - `fileName` is the path to your clear Lua file
-- `path` is the search path, which is `'DATA'` in my example
+- `path` is the [search path](http://wiki.garrysmod.com/page/File_Search_Paths), which is `'DATA'` in my example
 - `destination` is the path to the encrypted Lua file, relative to `garrysmod/data`; extension must be `.txt` for now
 
 and optionally
