@@ -6,7 +6,7 @@ I will not deal with encrypted Lua files that include other encrypted Lua files.
 
 Every console command that I tell you to run is always to be entered in the server's console.
 
-For now I'm a little lost with how to include `gamemode` files that are located in the `gamemodes` folder. I do not recommend to place them in the `gamemode` folder until I find how to include them.
+For now I'm a little lost with how to include encrypted files stored in the `gamemodes` folder. I do not recommend to place them there until I figure out how to include them.
 
 # Steps
 
