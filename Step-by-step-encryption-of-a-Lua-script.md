@@ -21,7 +21,7 @@ Note that, for clientside encrypted files:
 - `GM` / `hook.Add()` / `ENT` / `SWEP` hooks that happen at initialize time will be ignored because they will be loaded late.
 - `gamemode` / `entities` / `weapons` scripts require an additional header before encryption, because they won't be loaded in the same context they usually are otherwise.
 
-See {TODO: the page about how to adapt the scripts}.
+See [How to adapt Lua scripts?](https://github.com/EstevanTH/GMod_Momo_Encryption_Library/wiki/How-to-adapt-Lua-scripts%3F).
 
 ## Step 2: Move files that you want to encrypt
 Now it's time to move your non-encrypted files into a safe folder, outside of Lua folders.  
