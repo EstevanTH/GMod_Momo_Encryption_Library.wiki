@@ -87,7 +87,7 @@ There are 2 locations where you can include encrypted files.
 
 Note that because files containing inclusions mention the key, you should NEVER send them to clients, with `AddCSLuaFile()` or by putting inclusions in a file that is automatically sent to clients!
 
-Calling `module( "momo_encryption" )` ensures that the library is loaded before calling `momo_encryption.IncludeLuaFile()`.
+Calling `require( "momo_encryption" )` ensures that the library is loaded before calling `momo_encryption.IncludeLuaFile()`.
 
 Server inclusions happen right when you do them, while client inclusions happen later.
 
@@ -96,7 +96,7 @@ Making a list of inclusions in `garrysmod/lua/autorun/server/` or `garrysmod/add
 
 Create a Lua file, for example `lua/autorun/server/includes_mysuperaddon.lua`, and put this content inside:
 ```lua
-module( "momo_encryption" )
+require( "momo_encryption" )
 momo_encryption.IncludeLuaFile( key, fileName, identifier, includeOnServer, includeOnClient )
 momo_encryption.IncludeLuaFile( "5cb7", "protected/superscript.lua", "lua/protected/superscript.lua", true, true )
 momo_encryption.IncludeLuaFile( "4eeb8c", "protected/client/winner.lua", nil, false, true )
@@ -116,30 +116,30 @@ To be a more consistent with `gamemode` / `entities` / `weapons` encrypted scrip
 Here are a few examples of such files with examples of lines to add:
 - In `gamemodes/.../gamemode/init.lua`
 ```lua
-module( "momo_encryption" )
+require( "momo_encryption" )
 momo_encryption.IncludeLuaFile( "012345", "protected/gamemodes/.../gamemode/hud_protected.lua", nil, false, true )
 ```
 - In `gamemodes/.../entities/entities/.../init.lua`
 ```lua
-module( "momo_encryption" )
+require( "momo_encryption" )
 momo_encryption.IncludeLuaFile( "123456", "protected/gamemodes/.../entities/entities/.../shared_protected.lua", nil, true, true )
 momo_encryption.IncludeLuaFile( "234567", "protected/gamemodes/.../entities/entities/.../client_protected.lua", nil, false, true )
 ```
 - In `gamemodes/.../entities/weapons/.../init.lua`
 ```lua
-module( "momo_encryption" )
+require( "momo_encryption" )
 momo_encryption.IncludeLuaFile( "345678", "protected/gamemodes/.../entities/weapons/.../shared_protected.lua", nil, true, true )
 momo_encryption.IncludeLuaFile( "456789", "protected/gamemodes/.../entities/weapons/.../client_protected.lua", nil, false, true )
 ```
 - In `lua/weapons/.../init.lua`
 ```lua
-module( "momo_encryption" )
+require( "momo_encryption" )
 momo_encryption.IncludeLuaFile( "345678", "weapons/.../shared_protected.lua", nil, true, true )
 momo_encryption.IncludeLuaFile( "456789", "weapons/.../client_protected.lua", nil, false, true )
 ```
 - In `lua/entities/.../init.lua`
 ```lua
-module( "momo_encryption" )
+require( "momo_encryption" )
 momo_encryption.IncludeLuaFile( "56789a", "weapons/.../shared_protected.lua", nil, true, true )
 momo_encryption.IncludeLuaFile( "6789ab", "weapons/.../client_protected.lua", nil, false, true )
 ```
