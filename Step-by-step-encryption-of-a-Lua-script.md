@@ -6,6 +6,8 @@ I will not deal with encrypted Lua files that include other encrypted Lua files.
 
 Every console command that I tell you to run is always to be entered in the server's console.
 
+For now I'm a little lost with how to include `gamemode` files that are located in the `gamemode` folder. I do not recommend to place them in the `gamemode` folder until I find how to include them.
+
 # Steps
 
 ## Step 1: Adapt your Lua scripts
@@ -55,30 +57,92 @@ and optionally
 - `compress` is `true` to enable LZMA compression, `false` otherwise (not recommended)
 - `method` is the encryption method (see [the list](http://steamcommunity.com/sharedfiles/filedetails/?id=939273135))
 
+If the file is a part of `gamemode` / `entities` / `weapons`, I usually suffix the filename with `_protected`.
+
 The destination file should have been created. Rename it with the proper `.lua` extension.
 
 ## Step 5: Move your encrypted Lua file
 Depending on what you have encrypted, move your encrypted Lua file to:
 
 (in an addon)
-- `garrysmod/addons/.../gamemodes/.../gamemode/`
-- `garrysmod/addons/.../gamemodes/.../entities/entities/.../`
-- `garrysmod/addons/.../gamemodes/.../entities/weapons/.../`
+- `garrysmod/addons/.../lua/protected/gamemodes/.../gamemode/`, if original was in `garrysmod/addons/.../gamemodes/.../gamemode/`
+- `garrysmod/addons/.../lua/protected/gamemodes/.../entities/entities/.../`, if original was in `garrysmod/addons/.../gamemodes/.../entities/entities/.../`
+- `garrysmod/addons/.../lua/protected/gamemodes/.../entities/weapons/.../`, if original was in `garrysmod/addons/.../gamemodes/.../entities/weapons/.../`
 - `garrysmod/addons/.../lua/protected/`, if original was in `garrysmod/addons/.../lua/autorun/`
 - `garrysmod/addons/.../lua/protected/client/`, if original was in `garrysmod/addons/.../lua/autorun/client/`
 - `garrysmod/addons/.../lua/weapons/.../`
 - `garrysmod/addons/.../lua/entities/.../`
 
 (outside of any addon)
-- `garrysmod/gamemodes/.../gamemode/`
-- `garrysmod/gamemodes/.../entities/entities/.../`
-- `garrysmod/gamemodes/.../entities/weapons/.../`
+- `garrysmod/lua/protected/gamemodes/.../gamemode/`, if original was in `garrysmod/gamemodes/.../gamemode/`
+- `garrysmod/lua/protected/gamemodes/.../entities/entities/.../`, if original was in `garrysmod/gamemodes/.../entities/entities/.../`
+- `garrysmod/lua/protected/gamemodes/.../entities/weapons/.../`, if original was in `garrysmod/gamemodes/.../entities/weapons/.../`
 - `garrysmod/lua/protected/`, if original was in `garrysmod/lua/autorun/`
 - `garrysmod/lua/protected/client/`, if original was in `garrysmod/lua/autorun/client/`
 - `garrysmod/lua/weapons/.../`
 - `garrysmod/lua/entities/.../`
 
 ## Step 6: Make inclusions
+There are 2 locations where you can include encrypted files.
+
+Note that because files containing inclusions mention the key, you should NEVER send them to clients, with `AddCSLuaFile()` or by putting inclusions in a file that is automatically sent to clients!
+
+Calling `module( "momo_encryption" )` ensures that the library is loaded before calling `momo_encryption.IncludeLuaFile()`.
+
+Server inclusions happen right when you do them, while client inclusions happen later.
+
+### Method 1: Making a list in `lua/autorun/server/`
+Making a list of inclusions in `garrysmod/lua/autorun/server/` or `garrysmod/addons/.../lua/autorun/server/` is a nice and rather safe idea. It is not very consistent when including `gamemode` / `entities` / `weapons` scripts, but it works well if inclusion order of a shared script serverside is not a problem.
+
+Create a Lua file, for example `lua/autorun/server/includes_mysuperaddon.lua`, and put this content inside:
+```lua
+module( "momo_encryption" )
+momo_encryption.IncludeLuaFile( key, fileName, identifier, includeOnServer, includeOnClient )
+momo_encryption.IncludeLuaFile( "5cb7", "protected/superscript.lua", "lua/protected/superscript.lua", true, true )
+momo_encryption.IncludeLuaFile( "4eeb8c", "protected/client/winner.lua", nil, false, true )
+```
+where
+- `key` is the encryption key
+- `fileName` is the encrypted Lua file path (relative to `lua/`)
+- `identifier` is the file path displayed in error messages or `nil` for default value; putting non-printable ASCII characters *is* recommended
+- `includeOnServer` is `true` if the file should be loaded serverside, `false` otherwise
+- `includeOnClient` is `true` if the file should be loaded clientside, `false` otherwise
+
+followed by a few examples.
+
+### Method 2: Including encrypted scripts directly from a `gamemode` / `entities` / `weapons` server Lua file
+To be a more consistent with `gamemode` / `entities` / `weapons` encrypted scripts, you can include them directly from a server Lua file that is NOT SENT to clients. This is a little more dangerous because you more likely might accidentally send such server scripts to clients, revealing encryption keys.
+
+Here are a few examples of such files with examples of lines to add:
+- In `gamemodes/.../gamemode/init.lua`
+```lua
+module( "momo_encryption" )
+momo_encryption.IncludeLuaFile( "012345", "protected/gamemodes/.../gamemode/hud_protected.lua", nil, false, true )
+```
+- In `gamemodes/.../entities/entities/.../init.lua`
+```lua
+module( "momo_encryption" )
+momo_encryption.IncludeLuaFile( "123456", "protected/gamemodes/.../entities/entities/.../shared_protected.lua", nil, true, true )
+momo_encryption.IncludeLuaFile( "234567", "protected/gamemodes/.../entities/entities/.../client_protected.lua", nil, false, true )
+```
+- In `gamemodes/.../entities/weapons/.../init.lua`
+```lua
+module( "momo_encryption" )
+momo_encryption.IncludeLuaFile( "345678", "protected/gamemodes/.../entities/weapons/.../shared_protected.lua", nil, true, true )
+momo_encryption.IncludeLuaFile( "456789", "protected/gamemodes/.../entities/weapons/.../client_protected.lua", nil, false, true )
+```
+- In `lua/weapons/.../init.lua`
+```lua
+module( "momo_encryption" )
+momo_encryption.IncludeLuaFile( "345678", "weapons/.../shared_protected.lua", nil, true, true )
+momo_encryption.IncludeLuaFile( "456789", "weapons/.../client_protected.lua", nil, false, true )
+```
+- In `lua/entities/.../init.lua`
+```lua
+module( "momo_encryption" )
+momo_encryption.IncludeLuaFile( "56789a", "weapons/.../shared_protected.lua", nil, true, true )
+momo_encryption.IncludeLuaFile( "6789ab", "weapons/.../client_protected.lua", nil, false, true )
+```
 
 # Examples
 
