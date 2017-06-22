@@ -25,7 +25,8 @@ See [How to adapt Lua scripts?](https://github.com/EstevanTH/GMod_Momo_Encryptio
 
 ## Step 2: Move files that you want to encrypt
 Now it's time to move your non-encrypted files into a safe folder, outside of Lua folders.  
-You can choose `garrysmod/data/momo_encryption/myaddon/`. Do not forget to create that folder.
+You can choose `garrysmod/momo_encryption/myaddon/`. Do not forget to create that folder.  
+Do not use the `garrysmod/data` folder because it's writable from the game!
 
 By doing this, you keep clear files for future edits in a safe place.
 
@@ -49,8 +50,8 @@ lua_run print( momo_encryption.EncryptLuaFile( key, fileName, path, destination,
 ```
 where
 - `key` is the key
-- `fileName` is the path to your clear Lua file
-- `path` is the [search path](http://wiki.garrysmod.com/page/File_Search_Paths), which is `'DATA'` in my example
+- `fileName` is the path to your clear Lua file, starting with `garrysmod/momo_encryption/myaddon/` in my example
+- `path` is the [search path](http://wiki.garrysmod.com/page/File_Search_Paths), which is `'MOD'` in my example
 - `destination` is the path to the encrypted Lua file, relative to `garrysmod/data`; extension must be `.txt` for now
 
 and optionally
@@ -143,6 +144,11 @@ require( "momo_encryption" )
 momo_encryption.IncludeLuaFile( "56789a", "weapons/.../shared_protected.lua", nil, true, true )
 momo_encryption.IncludeLuaFile( "6789ab", "weapons/.../client_protected.lua", nil, false, true )
 ```
+
+## Step 7: Finished
+The work is finished!
+
+If you are paranoid, you can move folders containing clear Lua files out of the game folder, so they won't be accessible from Lua.
 
 # Examples
 
