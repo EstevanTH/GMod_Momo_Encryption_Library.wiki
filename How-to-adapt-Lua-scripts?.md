@@ -137,8 +137,9 @@ Add the following header at the top of your script (to be reviewed):
 ```lua
 ----- PROTECTED -----
 local gamemodeName = "my_gamemode"
-local GM
 local function loadGamemodeScript()
+local GM
+local GM_inherit = {}
 do
 	local gm = gmod.GetGamemode()
 	if SERVER and not gm then
@@ -146,7 +147,6 @@ do
 	end
 	local folder = "gamemodes/"..gamemodeName
 	local done = {}
-	local GM_inherit = {}
 	while gm and not done[gm] do
 		done[gm] = true
 		if gm.Folder==folder then
