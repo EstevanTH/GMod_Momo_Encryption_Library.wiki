@@ -18,14 +18,14 @@ For `autorun` scripts, I suggest you to split your code into the following files
 - For code that cannot be delayed: `lua/autorun/myautorun.lua`
 
 The most noticeable pieces of code that cannot take place in an encrypted script are:
-- `hook.Add( "EntityRemoved", ... )`
-- `hook.Add( "Initialize", ... )`
-- `hook.Add( "InitPostEntity", ... )`
-- `hook.Add( "OnEntityCreated", ... )`
-- `hook.Add( "OnGamemodeLoaded", ... )`
-- `hook.Add( "PlayerConnect", ... )`
-- `hook.Add( "PostGamemodeLoaded", ... )`
-- `hook.Add( "PreGamemodeLoaded", ... )`
+- [`hook.Add( "EntityRemoved", ... )`](http://wiki.garrysmod.com/page/GM/EntityRemoved)
+- [`hook.Add( "Initialize", ... )`](http://wiki.garrysmod.com/page/GM/Initialize)
+- [`hook.Add( "InitPostEntity", ... )`](http://wiki.garrysmod.com/page/GM/InitPostEntity)
+- [`hook.Add( "OnEntityCreated", ... )`](http://wiki.garrysmod.com/page/GM/OnEntityCreated)
+- [`hook.Add( "OnGamemodeLoaded", ... )`](http://wiki.garrysmod.com/page/GM/OnGamemodeLoaded)
+- [`hook.Add( "PlayerConnect", ... )`](http://wiki.garrysmod.com/page/GM/PlayerConnect)
+- [`hook.Add( "PostGamemodeLoaded", ... )`](http://wiki.garrysmod.com/page/GM/PostGamemodeLoaded)
+- [`hook.Add( "PreGamemodeLoaded", ... )`](http://wiki.garrysmod.com/page/GM/PreGamemodeLoaded)
 
 The rest of the code will probably have no trouble.
 
