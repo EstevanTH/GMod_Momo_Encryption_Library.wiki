@@ -51,7 +51,7 @@ For `entities` scripts, I suggest you to split your code into the following file
 - For *client* encrypt-able code: `lua/entities/.../cl_init.lua`
 - For *client* code that cannot be delayed: `lua/entities/.../client_protected.lua`
 
-Because the execution context is unusual for encrypted `entities` scripts, you need to adapt them.
+Because the execution context is unusual for encrypted `entities` scripts, you need to adapt them by adding the following pieces of code.
 
 Add the following header at the top of your script:
 ```lua
