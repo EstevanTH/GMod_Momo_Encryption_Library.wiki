@@ -39,6 +39,38 @@ For `autorun/client` scripts, I suggest you to split your code into the followin
 Encrypted `autorun/client` Lua files are not guaranteed to be loaded after encrypted `autorun` ones, so be careful if your client protected Lua code requires a function from shared protected Lua code.
 
 # Adapt an `entities` Lua script
+Rules for `autorun` scripts apply, although there also is `ENT` code that also cannot be delayed:
+- The hook [`ENT:Initialize()`](http://wiki.garrysmod.com/page/ENTITY/Initialize)
+- The hook [`ENT:OnRemove()`](http://wiki.garrysmod.com/page/ENTITY/OnRemove)
+- The hook [`ENT:SetupDataTables()`](http://wiki.garrysmod.com/page/ENTITY/SetupDataTables)
+- `ENT` attributes that are parts of the [ENT Structure](http://wiki.garrysmod.com/page/Structures/ENT)
+
+For `entities` scripts, I suggest you to split your code into the following files:
+- For *shared* encrypt-able code: `lua/entities/.../shared.lua`
+- For *shared* code that cannot be delayed: `lua/entities/.../shared_protected.lua`
+- For *client* encrypt-able code: `lua/entities/.../cl_init.lua`
+- For *client* code that cannot be delayed: `lua/entities/.../client_protected.lua`
+
+Because the execution context is unusual for encrypted `entities` scripts, you need to adapt them.
+
+Add the following header at the top of your script:
+```lua
+----- PROTECTED -----
+local className = "my_entity"
+local ENT_context = ENT
+local ENT = SERVER and ENT_context or scripted_ents.GetStored( className ).t
+----- END PROTECTED -----
+```
+where `"my_entity"` is the entity class name.
+
+Add the following at the end of your script:
+```lua
+----- PROTECTED -----
+if not ENT_context then
+	scripted_ents.Register( ENT, className )
+end
+----- END PROTECTED -----
+```
 
 # Adapt a `weapons` Lua script
 
