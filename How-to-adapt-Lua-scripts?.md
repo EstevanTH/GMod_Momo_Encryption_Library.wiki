@@ -73,5 +73,41 @@ end
 ```
 
 # Adapt a `weapons` Lua script
+Rules for `autorun` scripts apply, although there also is `SWEP` code that also cannot be delayed (to be confirmed):
+- The hook [`SWEP:Initialize()`](http://wiki.garrysmod.com/page/WEAPON/Initialize)
+- The hook [`SWEP:OnRemove()`](http://wiki.garrysmod.com/page/WEAPON/OnRemove)
+- The hook [`SWEP:OwnerChanged()`](http://wiki.garrysmod.com/page/WEAPON/OwnerChanged)
+- The hook [`SWEP:SetupDataTables()`](http://wiki.garrysmod.com/page/WEAPON/SetupDataTables)
+- The hook [`SWEP:SetDeploySpeed()`](http://wiki.garrysmod.com/page/WEAPON/SetDeploySpeed)
+- The hook [`SWEP:SetWeaponHoldType()`](http://wiki.garrysmod.com/page/WEAPON/SetWeaponHoldType)
+- The hook [`SWEP:TranslateActivity()`](http://wiki.garrysmod.com/page/WEAPON/TranslateActivity)
+- `SWEP` attributes that are parts of the [SWEP Structure](http://wiki.garrysmod.com/page/Structures/SWEP)
+
+For `weapons` scripts, I suggest you to split your code into the following files:
+- For *shared* encrypt-able code: `lua/weapons/.../shared.lua`
+- For *shared* code that cannot be delayed: `lua/weapons/.../shared_protected.lua`
+- For *client* encrypt-able code: `lua/weapons/.../cl_init.lua`
+- For *client* code that cannot be delayed: `lua/weapons/.../client_protected.lua`
+
+Because the execution context is unusual for encrypted `weapons` scripts, you need to adapt them by adding the following pieces of code.
+
+Add the following header at the top of your script:
+```lua
+----- PROTECTED -----
+local className = "my_weapon"
+local SWEP_context = SWEP
+local SWEP = SERVER and SWEP_context or weapons.GetStored( className )
+----- END PROTECTED -----
+```
+where `"my_weapon"` is the entity class name.
+
+Add the following at the end of your script:
+```lua
+----- PROTECTED -----
+if not SWEP_context then
+	weapons.Register( SWEP, className )
+end
+----- END PROTECTED -----
+```
 
 # Adapt a `gamemode` Lua script
