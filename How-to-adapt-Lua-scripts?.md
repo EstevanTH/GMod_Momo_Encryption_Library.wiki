@@ -1,4 +1,4 @@
-Adapting scripts require some experience in Lua. This guide is not for beginners!
+Adapting scripts requires some experience in Lua. This guide is not for beginners!
 
 Having a good knowledge of the scope of variables in Lua is really important here, to properly split code into different Lua files.
 
