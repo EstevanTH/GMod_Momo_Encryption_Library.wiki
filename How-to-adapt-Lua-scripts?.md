@@ -46,10 +46,10 @@ Rules for `autorun` scripts apply, although there also is `ENT` code that also c
 - `ENT` attributes that are parts of the [ENT Structure](http://wiki.garrysmod.com/page/Structures/ENT)
 
 For `entities` scripts, I suggest you to split your code into the following files:
-- For *shared* encrypt-able code: `lua/entities/.../shared.lua`
-- For *shared* code that cannot be delayed: `lua/entities/.../shared_protected.lua`
-- For *client* encrypt-able code: `lua/entities/.../cl_init.lua`
-- For *client* code that cannot be delayed: `lua/entities/.../client_protected.lua`
+- For *shared* encrypt-able code: `lua/entities/.../shared_protected.lua`
+- For *shared* code that cannot be delayed: `lua/entities/.../shared.lua`
+- For *client* encrypt-able code: `lua/entities/.../client_protected.lua`
+- For *client* code that cannot be delayed: `lua/entities/.../cl_init.lua`
 
 Because the execution context is unusual for encrypted `entities` scripts, you need to adapt them by adding the following pieces of code.
 
@@ -84,10 +84,10 @@ Rules for `autorun` scripts apply, although there also is `SWEP` code that also 
 - `SWEP` attributes that are parts of the [SWEP Structure](http://wiki.garrysmod.com/page/Structures/SWEP)
 
 For `weapons` scripts, I suggest you to split your code into the following files:
-- For *shared* encrypt-able code: `lua/weapons/.../shared.lua`
-- For *shared* code that cannot be delayed: `lua/weapons/.../shared_protected.lua`
-- For *client* encrypt-able code: `lua/weapons/.../cl_init.lua`
-- For *client* code that cannot be delayed: `lua/weapons/.../client_protected.lua`
+- For *shared* encrypt-able code: `lua/weapons/.../shared_protected.lua`
+- For *shared* code that cannot be delayed: `lua/weapons/.../shared.lua`
+- For *client* encrypt-able code: `lua/weapons/.../client_protected.lua`
+- For *client* code that cannot be delayed: `lua/weapons/.../cl_init.lua`
 
 Because the execution context is unusual for encrypted `weapons` scripts, you need to adapt them by adding the following pieces of code.
 
@@ -200,4 +200,3 @@ if retry then
 end
 ----- END PROTECTED -----
 ```
-
