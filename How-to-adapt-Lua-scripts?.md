@@ -111,3 +111,93 @@ end
 ```
 
 # Adapt a `gamemode` Lua script
+Rules for `autorun` scripts apply, although there also is `GM` code that also cannot be delayed:
+- [`GM:EntityRemoved()`](http://wiki.garrysmod.com/page/GM/EntityRemoved)
+- [`GM:Initialize()`](http://wiki.garrysmod.com/page/GM/Initialize)
+- [`GM:InitPostEntity()`](http://wiki.garrysmod.com/page/GM/InitPostEntity)
+- [`GM:OnEntityCreated()`](http://wiki.garrysmod.com/page/GM/OnEntityCreated)
+- [`GM:OnGamemodeLoaded()`](http://wiki.garrysmod.com/page/GM/OnGamemodeLoaded)
+- [`GM:PlayerConnect()`](http://wiki.garrysmod.com/page/GM/PlayerConnect)
+- [`GM:PostGamemodeLoaded()`](http://wiki.garrysmod.com/page/GM/PostGamemodeLoaded)
+- [`GM:PreGamemodeLoaded()`](http://wiki.garrysmod.com/page/GM/PreGamemodeLoaded)
+- `GM` attributes that are parts of the [GM Structure](http://wiki.garrysmod.com/page/Structures/GM)
+- `GM` attributes that are redefined identically in child gamemodes (see below)
+
+For `gamemode` scripts, I suggest you to split your code into the following files:
+- For *shared* encrypt-able code: `gamemodes/.../gamemode/shared_protected.lua`
+- For *shared* code that cannot be delayed: `gamemodes/.../gamemode/shared.lua`
+- For *client* encrypt-able code: `gamemodes/.../gamemode/client_protected.lua`
+- For *client* code that cannot be delayed: `gamemodes/.../gamemode/cl_init.lua`
+
+There is a problem if a protected gamemode is not the active gamemode but is loaded by inheritance. If an element from `GM` is replaced / removed in a protected script while the value in `GM` before its execution was identical to that in a child gamemode then the value will be mistakenly copied in child gamemodes (because it's impossible to know where a value was defined). Also remember that there is no guarantee in the loading order of protected scripts.
+
+Because the execution context is unusual for encrypted `gamemode` scripts, you need to adapt them by adding the following pieces of code.
+
+Add the following header at the top of your script (to be reviewed):
+```lua
+----- PROTECTED -----
+local gamemodeName = "my_gamemode"
+local GM
+local function loadGamemodeScript()
+do
+	local gm = gmod.GetGamemode()
+	if SERVER and not gm then
+		return true
+	end
+	local folder = "gamemodes/"..gamemodeName
+	local done = {}
+	local GM_inherit = {}
+	while gm and not done[gm] do
+		done[gm] = true
+		if gm.Folder==folder then
+			GM = gm
+			break
+		end
+		table.insert( GM_inherit, 1, gm )
+		gm = gm.BaseClass
+	end
+	if not GM then
+		ErrorNoHalt( 'The current gamemode is not "'..gamemodeName..'" and it does not inherite from it.\n' )
+		return
+	end
+end
+local GM_initial = {}
+for k, v in pairs( GM ) do
+	GM_initial[k] = v
+end
+----- END PROTECTED -----
+```
+where `"my_gamemode"` is the gamemode short name.
+
+Add the following at the end of your script:
+```lua
+----- PROTECTED -----
+for k, newVal in pairs( GM ) do
+	local oldVal = GM_initial[k]
+	if newVal~=oldVal then
+		for i, gm in ipairs( GM_inherit ) do
+			if gm[k]~=oldVal then
+				break
+			end
+			gm[k] = newVal
+		end
+	end
+end
+for k, oldVal in pairs( GM_initial ) do
+	if GM[k]==nil then
+		for i, gm in ipairs( GM_inherit ) do
+			if gm[k]~=oldVal then
+				break
+			end
+			gm[k] = nil
+		end
+	end
+end
+end
+local retry = loadGamemodeScript()
+if retry then
+	timer.Simple( 0, loadGamemodeScript )
+end
+----- END PROTECTED -----
+```
+
