@@ -141,6 +141,7 @@ local function loadGamemodeScript()
 local GM_context = GM
 local GM
 local GM_inherit = {}
+local GM_initial
 do
 	local folder = "gamemodes/"..gamemodeName
 	if SERVER and GM_context then
@@ -167,11 +168,11 @@ do
 			ErrorNoHalt( 'The current gamemode is not "'..gamemodeName..'" and it does not inherit from it.\n' )
 			return
 		end
+		GM_initial = {}
+		for k, v in pairs( GM ) do
+			GM_initial[k] = v
+		end
 	end
-end
-local GM_initial = {}
-for k, v in pairs( GM ) do
-	GM_initial[k] = v
 end
 ----- END PROTECTED -----
 ```
@@ -180,24 +181,26 @@ where `"my_gamemode"` is the gamemode short name.
 Add the following at the end of your script:
 ```lua
 ----- PROTECTED -----
-for k, newVal in pairs( GM ) do
-	local oldVal = GM_initial[k]
-	if newVal~=oldVal then
-		for i, gm in ipairs( GM_inherit ) do
-			if gm[k]~=oldVal then
-				break
+if GM_initial then
+	for k, newVal in pairs( GM ) do
+		local oldVal = GM_initial[k]
+		if newVal~=oldVal then
+			for i, gm in ipairs( GM_inherit ) do
+				if gm[k]~=oldVal then
+					break
+				end
+				gm[k] = newVal
 			end
-			gm[k] = newVal
 		end
 	end
-end
-for k, oldVal in pairs( GM_initial ) do
-	if GM[k]==nil then
-		for i, gm in ipairs( GM_inherit ) do
-			if gm[k]~=oldVal then
-				break
+	for k, oldVal in pairs( GM_initial ) do
+		if GM[k]==nil then
+			for i, gm in ipairs( GM_inherit ) do
+				if gm[k]~=oldVal then
+					break
+				end
+				gm[k] = nil
 			end
-			gm[k] = nil
 		end
 	end
 end
