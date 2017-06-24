@@ -121,7 +121,7 @@ Rules for `autorun` scripts apply, although there also is `GM` code that also ca
 - [`GM:PostGamemodeLoaded()`](http://wiki.garrysmod.com/page/GM/PostGamemodeLoaded)
 - [`GM:PreGamemodeLoaded()`](http://wiki.garrysmod.com/page/GM/PreGamemodeLoaded)
 - `GM` attributes that are parts of the [GM Structure](http://wiki.garrysmod.com/page/Structures/GM)
-- `GM` attributes that are redefined identically in child gamemodes (see below)
+- `GM` attributes that are redefined in child gamemodes (see below)
 
 For `gamemode` scripts, I suggest you to split your code into the following files:
 - For *shared* encrypt-able code: `gamemodes/.../gamemode/shared_protected.lua`
