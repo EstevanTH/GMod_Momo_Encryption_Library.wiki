@@ -129,7 +129,7 @@ For `gamemode` scripts, I suggest you to split your code into the following file
 - For *client* encrypt-able code: `gamemodes/.../gamemode/client_protected.lua`
 - For *client* code that cannot be delayed: `gamemodes/.../gamemode/cl_init.lua`
 
-There is a problem if a protected gamemode is not the active gamemode but is loaded by inheritance. If an element from `GM` is replaced / removed in a protected script while the value in `GM` before its execution was identical to that in a child gamemode then the value will be mistakenly copied in child gamemodes (because it's impossible to know where a value was defined). Also remember that there is no guarantee in the loading order of protected scripts.
+There is a problem if a protected gamemode is not the active gamemode but is loaded by inheritance. This problem concerns the client, but also the server when an encrypted `gamemode` script is not included by another script from the gamemode it belongs to. *If an element from `GM` is replaced / removed in a protected script while the value in `GM` before its execution was identical to that in a child gamemode then the value will be mistakenly copied in child gamemodes* (because it's impossible to know where a value was defined). Also remember that there is no guarantee in the loading order of protected scripts.
 
 Because the execution context is unusual for encrypted `gamemode` scripts, you need to adapt them by adding the following pieces of code.
 
@@ -138,27 +138,35 @@ Add the following header at the top of your script (to be reviewed):
 ----- PROTECTED -----
 local gamemodeName = "my_gamemode"
 local function loadGamemodeScript()
+local GM_context = GM
 local GM
 local GM_inherit = {}
 do
-	local gm = gmod.GetGamemode()
-	if SERVER and not gm then
-		return true
-	end
 	local folder = "gamemodes/"..gamemodeName
-	local done = {}
-	while gm and not done[gm] do
-		done[gm] = true
-		if gm.Folder==folder then
-			GM = gm
-			break
+	if SERVER and GM_context then
+		if GM_context.Folder==folder then
+			GM = GM_context
 		end
-		table.insert( GM_inherit, 1, gm )
-		gm = gm.BaseClass
 	end
 	if not GM then
-		ErrorNoHalt( 'The current gamemode is not "'..gamemodeName..'" and it does not inherite from it.\n' )
-		return
+		local gm = gmod.GetGamemode()
+		if SERVER and not gm then
+			return true
+		end
+		local done = {}
+		while gm and not done[gm] do
+			done[gm] = true
+			if gm.Folder==folder then
+				GM = gm
+				break
+			end
+			table.insert( GM_inherit, 1, gm )
+			gm = gm.BaseClass
+		end
+		if not GM then
+			ErrorNoHalt( 'The current gamemode is not "'..gamemodeName..'" and it does not inherit from it.\n' )
+			return
+		end
 	end
 end
 local GM_initial = {}
