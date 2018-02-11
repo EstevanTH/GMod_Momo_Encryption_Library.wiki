@@ -8,7 +8,7 @@ I only give advice about hooks that exist in the `base` gamemode. They are inher
 
 Hooks / events that are shown here are for reference. There are cases where care is needed with other hooks / events.
 
-Do not forget functions that are required by another scripts! They may become missing at the time they are called.
+Do not forget functions that are required by other scripts! They may become missing at the time they are called.
 
 There is no point in keeping empty Lua files.
 
